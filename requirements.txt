@@ -1,0 +1,4 @@
+requests==2.32.3          # memanggil Wikimedia API
+pandas==2.1.4             # mengolah hasil API menjadi tabel
+pyarrow==16.1.0           # menyimpan/membaca file .parquet di data/raw/
+psycopg2-binary==2.9.10   # koneksi Python ke PostgreSQL (load_raw)
