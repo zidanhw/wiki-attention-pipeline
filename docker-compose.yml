@@ -1,0 +1,98 @@
+# Stack ramping untuk RAM terbatas (WSL ±3,8 GB).
+# Default  : postgres + airflow (webserver + scheduler)
+# Dashboard: docker compose --profile dashboard up -d metabase   (matikan airflow dulu)
+
+x-airflow-common: &airflow-common
+  build: .
+  image: wiki-attention-airflow
+  user: "${AIRFLOW_UID:-50000}:0"
+  env_file: .env
+  environment: &airflow-common-env
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: ${POSTGRES_USER}:{POSTGRES_PASSWORD}@
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: "True"
+    # --- hemat RAM ---
+    AIRFLOW__WEBSERVER__WORKERS: "1"
+    AIRFLOW__SCHEDULER__PARSING_PROCESSES: "1"
+    AIRFLOW__CORE__PARALLELISM: "4"
+    AIRFLOW__CORE__MAX_ACTIVE_TASKS_PER_DAG: "2"
+    # --- koneksi gudang data (dipakai script & dbt) ---
+    WAREHOUSE_HOST: postgres
+    WAREHOUSE_DB: warehouse
+    WAREHOUSE_USER: ${POSTGRES_USER}
+    WAREHOUSE_PASSWORD: ${POSTGRES_PASSWORD}
+  volumes:
+    - ./dags:/opt/airflow/dags
+    - ./logs:/opt/airflow/logs
+    - ./ingestion:/opt/airflow/ingestion
+    - ./data:/opt/airflow/data
+    - ./dbt:/opt/airflow/dbt
+  depends_on:
+    postgres:
+      condition: service_healthy
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: airflow
+    volumes:
+      - ./docker-init-scripts/postgres:/docker-entrypoint-initdb.d:ro
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5433:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}"]
+      interval: 5s
+      retries: 10
+    mem_limit: 512m
+
+  airflow-init:
+    <<: *airflow-common
+    # Pakai entrypoint resmi image Airflow (bukan /bin/bash) supaya UID host
+    # (mis. 1000) otomatis didaftarkan sebagai user di dalam container.
+    # Entrypoint resmi juga yang menjalankan migrate + membuat user login.
+    command: version
+    environment:
+      <<: *airflow-common-env
+      _AIRFLOW_DB_MIGRATE: "true"
+      _AIRFLOW_WWW_USER_CREATE: "true"
+      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER}
+      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
+    restart: "no"
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: airflow webserver
+    ports:
+      - "8080:8080"
+    restart: unless-stopped
+    mem_limit: 1g
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: airflow scheduler
+    restart: unless-stopped
+    mem_limit: 1g
+
+  metabase:
+    image: metabase/metabase:latest
+    profiles: ["dashboard"]
+    ports:
+      - "3000:3000"
+    environment:
+      JAVA_OPTS: "-Xmx768m"
+      MB_DB_FILE: /metabase-data/metabase.db
+    volumes:
+      - metabase_data:/metabase-data
+    depends_on:
+      - postgres
+    mem_limit: 1200m
+
+
+volumes:
+  pgdata:
+  metabase_data:
