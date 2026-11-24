@@ -1,0 +1,36 @@
+name: wiki_attention
+version: "1.0.0"
+config-version: 2
+profile: wiki_attention
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+seeds:
+  wiki_attention:
+    +schema: ref
+    ref_events:
+      +column_types:
+        tanggal_mulai: date
+        tanggal_selesai: date
+
+models:
+  wiki_attention:
+    staging:
+      +schema: staging
+      +materialized: view
+    marts:
+      +schema: mart
+      +materialized: table
+
+vars:
+  extract_start: "2024-09-22" # 28 hari sebelum EV001 (untuk baseline)
+  analysis_start: "2024-10-20" # pelantikan Prabowo-Gibran
+  analysis_end: "2026-10-31"
+  baseline_days: 28
+  window_days: 7
+
+
