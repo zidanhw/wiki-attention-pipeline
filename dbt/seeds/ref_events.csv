@@ -1,0 +1,36 @@
+event_id,nama_peristiwa,jenis,tanggal_mulai,tanggal_selesai,link_sumber
+EV001,Pelantikan Prabowo–Gibran sebagai Presiden dan Wapres,reshuffle/pelantikan,2024-10-20,2024-10-20,https://presidenri.go.id/siaran-pers/prabowo-subianto-dan-gibran-rakabuming-raka-resmi-dilantik-sebagai-presiden-dan-wakil-presiden-ri/
+EV002,Pelantikan menteri Kabinet Merah Putih,reshuffle/pelantikan,2024-10-21,2024-10-21,https://www.setneg.go.id/baca/index/presiden_prabowo_lantik_para_menteri_kabinet_merah_putih_di_istana_negara
+EV003,"Gus Miftah olok-olok penjual es teh, lalu mundur",pernyataan kontroversial,2024-12-04,2024-12-06,https://nasional.kompas.com/read/2024/12/07/08440561/polemik-olok-olok-penjual-es-teh-yang-berujung-mundurnya-miftah-dari-jabatan
+EV004,PPN 12% hanya untuk barang mewah,kebijakan/regulasi,2024-12-31,2024-12-31,https://setkab.go.id/pengumuman-kenaikan-ppn-12-persen-berlaku-hanya-untuk-barang-dan-jasa-mewah-di-kantor-kementerian-keuangan-jakarta-31-desember-2024/
+EV005,Program MBG mulai berjalan,kebijakan/regulasi,2025-01-06,2025-01-06,https://www.bgn.go.id/news/artikel/bgn-akan-memulai-program-mbg-secara-bertahap
+EV006,Inpres 1/2025 efisiensi anggaran,kebijakan/regulasi,2025-01-22,2025-01-22,https://www.youtube.com/watch?v=JjNVR1La5NE
+EV007,"Larangan pengecer LPG 3 kg, lalu dibatalkan",kebijakan/regulasi,2025-02-01,2025-02-04,https://www.kompas.com/kalimantan-timur/read/2025/02/04/105322688/larangan-pengecer-jual-elpiji-3-kg-dirancang-bahlil-dibatalkan?page=all
+EV008,Ucapan “ndasmu” Prabowo di HUT Gerindra,pernyataan kontroversial,2025-02-15,2025-02-15,https://www.tempo.co/sains/hut-gerindra-prabowo-sempat-menjawab-kritik-dengan-kata-bahasa-jawa-maknanya--1208524
+EV009,Aksi #IndonesiaGelap,demonstrasi,2025-02-17,2025-02-21,https://www.bbc.com/indonesia/articles/cy080qvxp12o
+EV010,"Luhut: “yang gelap kau, bukan Indonesia”",pernyataan kontroversial,2025-02-19,2025-02-19,https://www.tempo.co/ekonomi/luhut-tanggapi-aksi-indonesia-gelap-yang-gelap-kau-bukan-indonesia-1209409
+EV011,Reshuffle pertama: Brian Yuliarto gantikan Satryo (Mendiktisaintek),reshuffle/pelantikan,2025-02-19,2025-02-19,https://news.detik.com/berita/d-7785827/prabowo-resmi-lantik-brian-yuliarto-jadi-mendiktisaintek-gantikan-satryo
+EV012,Peluncuran Danantara,kebijakan/regulasi,2025-02-24,2025-02-24,https://www.setneg.go.id/baca/index/presiden_prabowo_subianto_luncurkan_danantara_wujud_komitmen_pengelolaan_investasi_berkelanjutan
+EV013,Demo tolak revisi UU TNI,demonstrasi,2025-03-19,2025-03-20,https://tirto.id/info-demo-tolak-ruu-tni-19-20-maret-2025-tuntutan-dan-lokasi-g9C3
+EV014,DPR mengesahkan revisi UU TNI,kebijakan/regulasi,2025-03-20,2025-03-20,https://www.dpr.go.id/kegiatan-dpr/berita/DPR-Sahkan-Revisi-UU-TNI-Dasco-Supremasi-Sipil-Tetap-Dikedepankan-55026
+EV015,Hasan Nasbi soal kepala babi ke Tempo,pernyataan kontroversial,2025-03-21,2025-03-21,https://www.tempo.co/politik/hasan-nasbi-soal-teror-kepala-babi-ke-redaksi-tempo-dimasak-saja-1222732
+EV016,Hasan Nasbi mundur dari Kepala PCO,reshuffle/pelantikan,2025-04-29,2025-04-29,https://news.detik.com/berita/d-7891122/hasan-nasbi-mundur-dari-jabatan-kepala-pco
+EV017,Demo warga Pati tolak kenaikan PBB 250%,demonstrasi,2025-08-13,2025-08-13,https://news.detik.com/berita/d-8047366/heboh-bupati-pati-naikkan-pbb-250-muncul-demo-penolakan
+EV018,Ahmad Sahroni sebut penyeru bubarkan DPR “tolol”,pernyataan kontroversial,2025-08-22,2025-08-22,https://www.suara.com/news/2025/08/24/093552/kronologi-sahroni-ngamuk-sebut-penyeru-demo-bubarkan-dpr-orang-tolol-sedunia
+EV019,Demo tunjangan DPR dan kerusuhan akhir Agustus,demonstrasi,2025-08-25,2025-08-31,https://www.bbc.com/indonesia/articles/cr5rj1pv1ppo
+EV020,Purbaya sebut 17+8 “suara sebagian kecil rakyat”,pernyataan kontroversial,2025-09-08,2025-09-08,https://www.tempo.co/ekonomi/purbaya-tanggapi-17-8-tuntutan-rakyat-suara-sebagian-kecil-rakyat-2067746
+EV021,Reshuffle: Purbaya gantikan Sri Mulyani (Menkeu),reshuffle/pelantikan,2025-09-08,2025-09-08,https://kumparan.com/kumparanbisnis/purbaya-gantikan-sri-mulyani-jadi-menkeu-rupiah-menguat-ke-rp-16-309-5-dolar-as-25obTVGpyGh
+EV022,Demo mahasiswa menagih 17+8 Tuntutan Rakyat,demonstrasi,2025-09-09,2025-09-09,https://news.detik.com/berita/d-8103687/tagih-17-8-tuntutan-rakyat-mahasiswa-minta-anggota-dpr-dialog-bareng-massa
+EV023,Reshuffle Kabinet Merah Putih,reshuffle/pelantikan,2025-09-17,2025-09-17,https://www.bbc.com/indonesia/articles/cq2e0e38vy2ro
+EV024,DPR mengesahkan KUHAP baru,kebijakan/regulasi,2025-11-18,2025-11-18,https://www.hukumonline.com/berita/a/dpr-ketuk-palu-ruu-kuhap-resmi-jadi-uu-dampingi-berlakunya-kuhp-di-2026-lt691c09358b600/
+EV025,"Reshuffle: 6 pejabat baru, Jumhur Hidayat jadi Menteri LH",reshuffle/pelantikan,2026-04-27,2026-04-27,https://wartaekonomi.co.id/read609456/prabowo-reshuffle-lagi-enam-pejabat-baru-dilantik-jumhur-hidayat-jadi-menteri-lingkungan-hidup
+EV026,Perpres potongan aplikator ojol maksimal 8%,kebijakan/regulasi,2026-05-01,2026-05-01,https://www.hukumonline.com/berita/a/aturan-potongan-komisi-8-persen-untuk-ojol--gojek-dan-grab-bakal-berlakukan-1-juli-2026-lt6a3b7b353ff0e/
+EV027,Demo Hari Pendidikan Nasional,demonstrasi,2026-05-04,2026-05-04,https://news.detik.com/foto-news/d-8474151/aksi-hardiknas-mahasiswa-soroti-kebijakan-pendidikan
+EV028,Dadan Hindayana dicopot dari Kepala BGN,reshuffle/pelantikan,2026-06-02,2026-06-02,https://www.bbc.com/indonesia/articles/cq8pnnxx453o
+EV029,Demo #IndonesiaMenujuBangkrut BEM UI,demonstrasi,2026-06-12,2026-06-12,https://www.hukumonline.com/berita/a/aksi-demo-bertajuk-menuju-indonesia-bangkrut--ini-lima-tuntutan-bem-ui-lt6a2be467060c2/
+EV030,"Prabowo: Yang Merasa Indonesia Suram, Silakan Cari Negara Lain",pernyataan kontroversial,2026-07-12,2026-07-12,https://www.viva.co.id/berita/nasional/1913024-prabowo-yang-merasa-indonesia-suram-silakan-cari-negara-lain
+EV031,Prabowo sebut LSM dan jurnalis “Londo Ireng”,pernyataan kontroversial,2026-07-23,2026-07-23,https://www.youtube.com/watch?v=-z6wb4HI0ww&t=138s
+EV032,Demo BEM UI dengan 8 tuntutan,demonstrasi,2026-08-18,2026-08-18,https://www.hukumonline.com/berita/a/bem-ui-usung-8-tuntutan-aksi--dari-isu-bencana-hingga-intervensi-tni-polri-di-ruang-sipil-lt6a846bfdb377b/
+EV033,"Reshuffle besar: 18 pejabat, Kapolri baru",reshuffle/pelantikan,2026-10-01,2026-10-01,https://www.tempo.co/politik/prabowo-reshuffle-18-pejabat-kapolri-menlu-hingga-menkopmk-2298252
+EV034,Reshuffle: 9 pejabat dilantik,reshuffle/pelantikan,2026-10-15,2026-10-15,https://www.cnnindonesia.com/nasional/20261015135612-32-1415678/daftar-lengkap-9-pejabat-yang-dilantik-prabowo-di-reshuffle-hari-ini
+EV035,Demo 2 tahun pemerintahan Prabowo–Gibran,demonstrasi,2026-10-20,2026-10-20,https://megapolitan.kompas.com/read/2026/10/20/16024341/bem-ui-mulai-demo-2-tahun-prabowo-gibran-di-tugu-tani-massa-angkat-tiga

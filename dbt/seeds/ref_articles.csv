@@ -1,0 +1,58 @@
+article_id,title,article_category
+AR001,Badan Eksekutif Mahasiswa Seluruh Indonesia,instansi/partai
+AR002,Badan Gizi Nasional,instansi/partai
+AR003,Danantara,instansi/partai
+AR004,Dewan Perwakilan Rakyat Republik Indonesia,instansi/partai
+AR005,Kabinet Merah Putih,instansi/partai
+AR006,Kabupaten Pati,instansi/partai
+AR007,Kantor Komunikasi Kepresidenan,instansi/partai
+AR008,Kementerian Energi dan Sumber Daya Mineral Republik Indonesia,instansi/partai
+AR009,Kementerian Keuangan Republik Indonesia,instansi/partai
+AR010,Kementerian Lingkungan Hidup/Badan Pengendalian Lingkungan Hidup Republik Indonesia,instansi/partai
+AR011,"Kementerian Pendidikan Tinggi, Sains, dan Teknologi Republik Indonesia",instansi/partai
+AR012,Kementerian Perhubungan Republik Indonesia,instansi/partai
+AR013,Kementerian Pertahanan Republik Indonesia,instansi/partai
+AR014,Kepolisian Negara Republik Indonesia,instansi/partai
+AR015,Korps Brigade Mobil,instansi/partai
+AR016,Partai Gerakan Indonesia Raya,instansi/partai
+AR017,Partai Kebangkitan Bangsa,instansi/partai
+AR018,Partai NasDem,instansi/partai
+AR019,Tempo (majalah),instansi/partai
+AR020,Tentara Nasional Indonesia,instansi/partai
+AR021,Universitas Indonesia,instansi/partai
+AR022,17+8 Tuntutan Rakyat,isu
+AR023,Anggaran Pendapatan dan Belanja Negara Indonesia,isu
+AR024,Gas minyak cair,isu
+AR025,Kitab Undang-Undang Hukum Acara Pidana Indonesia,isu
+AR026,Makan Bergizi Gratis,isu
+AR027,Pajak bumi dan bangunan,isu
+AR028,Pajak pertambahan nilai,isu
+AR029,Kematian Affan Kurniawan,peristiwa
+AR030,Unjuk rasa Agustus 2026 di Indonesia,peristiwa
+AR031,Unjuk rasa Oktober 2026 di Indonesia,peristiwa
+AR032,Unjuk rasa di Indonesia 2025,peristiwa
+AR033,Ahmad Sahroni,tokoh
+AR034,Bahlil Lahadalia,tokoh
+AR035,Brian Yuliarto,tokoh
+AR036,Dadan Hindayana,tokoh
+AR037,Djamari Chaniago,tokoh
+AR038,Dudy Purwagandhi,tokoh
+AR039,Erick Thohir,tokoh
+AR040,Gibran Rakabuming Raka,tokoh
+AR041,Habiburokhman,tokoh
+AR042,Hasan Nasbi,tokoh
+AR043,Jumhur Hidayat,tokoh
+AR044,Listyo Sigit Prabowo,tokoh
+AR045,Luhut Binsar Pandjaitan,tokoh
+AR046,Miftah Maulana Habiburrohman,tokoh
+AR047,Nanik Sudaryati Deyang,tokoh
+AR048,Prabowo Subianto,tokoh
+AR049,Puan Maharani,tokoh
+AR050,Purbaya Yudhi Sadewa,tokoh
+AR051,Richard Taruli Horja Tampubolon,tokoh
+AR052,Rosan Roeslani,tokoh
+AR053,Satryo Brodjonegoro,tokoh
+AR054,Sri Mulyani,tokoh
+AR055,Sudewo,tokoh
+AR056,Suyudi Ario Seto,tokoh
+AR057,Yusuf Jauhari,tokoh
