@@ -41,7 +41,7 @@ RAW_DIR = Path(os.environ.get("RAW_DIR", "/opt/airflow/data/raw"))
 PAUSE = 0.2                    # jeda antar-request (sopan ke server Wikimedia)
 
 UA = os.environ.get("WIKI_USER_AGENT", "")
-if not UA or "ganti-dengan" in UA:
+if not UA or "example.com" in UA:
     sys.exit("Isi WIKI_USER_AGENT di file .env dengan email Anda dulu.")
 
 session = requests.Session()
