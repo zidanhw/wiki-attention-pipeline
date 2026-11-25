@@ -1,0 +1,11 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: pageviews
+        description: Pageviews harian per artikel dari Wikimedia API (hari 0 views tidak ada)
+      - name: edits
+        description: Jumlah edit dan perubahan byte harian per artikel (hanya hari yang ada edit)
+ 
