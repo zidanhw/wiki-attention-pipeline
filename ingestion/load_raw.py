@@ -58,17 +58,23 @@ def load_table(cur, name, start, end):
     if not path.exists():
         raise SystemExit(f"File tidak ada: {path}\nJalankan extract_wiki.py dengan rentang yang sama dulu.")
     df = pd.read_parquet(path)
-    df["date"] = pd.to_datetime(df["date"], format="%Y%m%d").dt.date
 
     cur.execute(TABLES[name])
     cur.execute(f"DELETE FROM raw.{name} WHERE date BETWEEN %s AND %s", (start, end))
     deleted = cur.rowcount
+
+    # Rentang pendek (run harian) bisa tanpa data sama sekali, mis. tidak ada edit 3 hari.
+    # File kosong -> rentang ini memang kosong: hapus saja, tidak ada yang dimasukkan.
+    if df.empty:
+        print(f"raw.{name:<10} hapus {deleted:>6} baris lama, masukkan      0 baris baru (file kosong)")
+        return
+
+    df["date"] = pd.to_datetime(df["date"], format="%Y%m%d").dt.date
     cols = list(df.columns)
     execute_values(cur, f"INSERT INTO raw.{name} ({', '.join(cols)}) VALUES %s",
                    # astype(object): angka numpy -> angka Python biasa (psycopg2 tidak kenal numpy)
                    df.astype(object).itertuples(index=False, name=None), page_size=5000)
     print(f"raw.{name:<10} hapus {deleted:>6} baris lama, masukkan {len(df):>6} baris baru")
-
 
 def main():
     p = argparse.ArgumentParser()
