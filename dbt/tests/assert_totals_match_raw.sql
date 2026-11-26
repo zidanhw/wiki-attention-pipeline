@@ -7,8 +7,8 @@ with f as (
 ),
 r as (
     select
-        (select sum(views) from {{ source('raw', 'pageviews') }}) as views,
-        (select sum(edits) from {{ source('raw', 'edits') }})     as edits
+        (select sum(views) from {{ source('raw', 'pageviews') }} where date between '{{ var("extract_start") }}'::date and '{{ var("analysis_end") }}'::date) as views,
+        (select sum(edits) from {{ source('raw', 'edits') }} where date between '{{ var("extract_start") }}'::date and '{{ var("analysis_end") }}'::date) as edits
 )
 select f.views as fact_views, r.views as raw_views, f.edits as fact_edits, r.edits as raw_edits
 from f, r
