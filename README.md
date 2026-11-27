@@ -115,7 +115,7 @@ cp .env.example .env
 #    - AIRFLOW__CORE__FERNET_KEY -> perintah pembuatnya ada di .env.example
 #    - WIKI_USER_AGENT       -> wajib berisi email kontak (aturan Wikimedia)
 
-# 3. Nyalakan stack (pertama kali otomatis mem-build image ±5–10 menit)
+# 3. Nyalakan stack (pertama kali otomatis mem-build image ±7 menit)
 docker compose up -d
 ```
 
