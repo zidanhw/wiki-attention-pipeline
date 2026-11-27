@@ -104,7 +104,7 @@ dim_article ── fct_pageviews_daily   (1 artikel × 1 tanggal)
 
 ```bash
 # 1. Clone
-git clone https://github.com/<username>/wiki-attention-pipeline.git
+git clone https://github.com/zidanhw/wiki-attention-pipeline.git
 cd wiki-attention-pipeline
 
 # 2. Siapkan variabel lingkungan
