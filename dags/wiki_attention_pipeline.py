@@ -4,9 +4,9 @@ DAG: wiki_attention_pipeline
 Alur ELT lengkap:
 
     extract_wiki  ->  load_raw  ->  dbt_seed  ->  dbt_run  ->  dbt_test
-       (E)              (L)        (T: data referensi, model, uji kualitas)
 
-Cara menjalankan: buka Airflow UI -> DAG ini -> tombol "Trigger DAG".
+
+Cara menjalankan: buka Airflow UI -> DAG -> tombol "Trigger DAG".
 Rentang tanggal bisa diubah di form "Trigger DAG w/ config" (default = seluruh periode).
 """
 from datetime import datetime, timedelta
@@ -18,10 +18,9 @@ from airflow.operators.bash import BashOperator
 INGESTION = "/opt/airflow/ingestion"
 DBT = "cd /opt/airflow/dbt && $DBT_BIN"
 
-# Jinja: Airflow mengganti {{ params.start }} dengan nilai yang dipilih saat trigger.
-# Sengaja BUKAN f-string, karena f-string akan "memakan" kurung kurawal {{ }}.
+
 # Run terjadwal: params kosong -> tarik 3 hari terakhir (ds-2 s.d. ds) agar data yang terlambat terbit ikut tertambal.
-# Trigger manual: isi params start/end untuk backfill rentang tertentu.
+# Trigger manual: isi params start/end untuk isi manual rentang tertentu.
 DATE_RANGE = (
     "--start {{ params.start or macros.ds_add(ds, -2) }} "
     "--end {{ params.end or ds }}"
@@ -29,7 +28,7 @@ DATE_RANGE = (
 
 default_args = {
     "owner": "finpro",
-    "retries": 2,                         # kalau gagal (mis. API sibuk), coba lagi 2x
+    "retries": 2,                         # kalau gagal, coba lagi 2x
     "retry_delay": timedelta(minutes=2),  # jeda sebelum mencoba lagi
 }
 
@@ -43,9 +42,9 @@ with DAG(
     default_args=default_args,
     params={
         "start": Param(None, type=["null","string"],
-                       description="Kosongkan untuk run harian; isi YYYY-MM-DD untuk backfill (mis. 2024-09-22)"),
+                       description="Kosongkan untuk run harian; isi YYYY-MM-DD untuk isi manual (mis. 2024-09-22)"),
         "end": Param(None, type=["null", "string"],
-                     description="Kosongkan untuk run harian; isi YYYY-MM-DD untuk backfill (mis. 2026-10-31)"),
+                     description="Kosongkan untuk run harian; isi YYYY-MM-DD untuk isi manual (mis. 2026-10-31)"),
     },
     tags=["finpro", "wikipedia", "elt"],
     doc_md=__doc__,
@@ -65,5 +64,5 @@ with DAG(
     dbt_run = BashOperator(task_id="dbt_run", bash_command=f"{DBT} run")
     dbt_test = BashOperator(task_id="dbt_test", bash_command=f"{DBT} test")
 
-    # Urutan (dependency): task kanan baru jalan kalau task kiri SUKSES
+    # Urutan (dependency):
     extract >> load >> dbt_seed >> dbt_run >> dbt_test
