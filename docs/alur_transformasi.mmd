@@ -1,0 +1,25 @@
+flowchart LR
+  subgraph raw["raw / ref (tabel)"]
+    R1[raw.pageviews]
+    R2[raw.edits]
+    S1[ref.ref_events<br/>ref.ref_articles<br/>ref.ref_event_articles]
+  end
+  subgraph stg["staging (view)"]
+    T1[stg_pageviews]
+    T2[stg_edits]
+    T3[stg_events<br/>stg_articles<br/>stg_event_articles]
+  end
+  subgraph mart["mart (tabel)"]
+    D[dim_date<br/>dim_article<br/>dim_event]
+    F[fct_pageviews_daily<br/>fct_edits_daily<br/>data kosong diisi 0]
+    B[bridge_event_article<br/>role, has_baseline]
+    I[fct_event_impact<br/>baseline, puncak,<br/>pemulihan, overlap]
+  end
+  R1 --> T1 --> F
+  R2 --> T2 --> F
+  S1 --> T3 --> D
+  T3 --> B
+  D --> F
+  F --> I
+  B --> I
+  mart --> X[test dbt]
