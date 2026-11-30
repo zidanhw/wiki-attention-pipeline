@@ -32,6 +32,9 @@ models:
 
   - name: bridge_event_article
     description: 1 baris = 1 pasangan peristiwa-artikel
+    tests:  # key: tidak boleh ada pasangan ganda
+      - unique_combination:
+          combination_of_columns: [event_id, article_id]
     columns:
       - name: event_id
         tests:
@@ -47,6 +50,9 @@ models:
 
   - name: fct_pageviews_daily
     description: 1 baris = 1 artikel x 1 tanggal (hari kosong = 0)
+    tests:  # key: grain artikel x tanggal
+      - unique_combination:
+          combination_of_columns: [article_id, date]
     columns:
       - name: article_id
         tests:
@@ -61,6 +67,9 @@ models:
 
   - name: fct_edits_daily
     description: 1 baris = 1 artikel x 1 tanggal (hari tanpa edit = 0)
+    tests:  # key: grain artikel x tanggal
+      - unique_combination:
+          combination_of_columns: [article_id, date]
     columns:
       - name: article_id
         tests:
@@ -75,6 +84,9 @@ models:
 
   - name: fct_event_impact
     description: 1 baris = 1 pasangan peristiwa x artikel; metrik PS1 & PS2
+    tests:  # key: grain pasangan
+      - unique_combination:
+          combination_of_columns: [event_id, article_id]
     columns:
       - name: event_id
         tests:
@@ -88,4 +100,3 @@ models:
         description: Puncak views di jendela / baseline (NULL bila tanpa baseline)
       - name: peak_lag_days
         description: Tanggal puncak edit - tanggal puncak views; negatif = edit lebih dulu
-
