@@ -25,7 +25,7 @@ Wikipedia dipakai sebagai "termometer" atensi publik, dengan dua kelompok penggu
 flowchart LR
     A[Wikimedia API<br/>Pageviews · Edits · Bytes] -->|extract_wiki.py| B[(Parquet<br/>data/raw/)]
     B -->|load_raw.py| C[(PostgreSQL<br/>schema raw)]
-    S[Seeds CSV<br/>35 peristiwa · 57 artikel · 92 pasangan] -->|dbt seed| R[(schema ref)]
+    S[Seeds CSV<br/>35 peristiwa · 57 artikel · 92 pasangan · 5 judul lama] -->|dbt seed| R[(schema ref)]
     C -->|dbt run| D[staging<br/>view]
     R --> D
     D --> E[mart<br/>dim · fact · bridge]
@@ -43,9 +43,9 @@ extract_wiki >> load_raw >> dbt_seed >> dbt_run >> dbt_test
 |---|---|
 | `extract_wiki` | Memanggil Wikimedia API untuk rentang tanggal, lalu menulis `data/raw/<nama>/<nama>_<start>_<end>.parquet` (menimpa file yang sama bila diulang) |
 | `load_raw` | Memuat file Parquet ke tabel `raw`. Data lama di rentang tanggal yang sama dihapus dulu, lalu diisi ulang, sehingga load berulang tidak membuat data dobel. Hapus dan isi dijalankan sebagai satu paket: kalau gagal di tengah, semuanya dibatalkan. |
-| `dbt_seed` | Memuat data referensi (peristiwa, artikel, pasangan) dari CSV |
+| `dbt_seed` | Memuat data referensi (peristiwa, artikel, pasangan, judul lama) dari CSV |
 | `dbt_run` | Membangun 12 model (5 staging + 7 marts) di dalam PostgreSQL |
-| `dbt_test` | Menjalankan 34 test kualitas data |
+| `dbt_test` | Menjalankan 35 test kualitas data |
 
 ### Penjadwalan, retry & idempoten
 
@@ -93,8 +93,8 @@ dim_article ── fct_pageviews_daily   (1 artikel × 1 tanggal)
 
 ### Kualitas data: test dbt
 
-- **Generic:** `unique`, `not_null`, `accepted_values` (jenis peristiwa, kategori, role), `relationships` (pengganti foreign key antar tabel).
-- **Singular** (`dbt/tests/`): grain tiap fact, rekonsiliasi total fact = total raw, baseline positif, dan tidak ada rasio tanpa baseline sah.
+- **Generic:** `unique`, `not_null`, `accepted_values` (jenis peristiwa, kategori, role), `relationships` (pengganti foreign key antar tabel), dan `unique_combination` buatan sendiri (`dbt/tests/generic/`) untuk cek duplikat key gabungan di fact & bridge.
+- **Singular** (`dbt/tests/`): rekonsiliasi total fact = total raw, baseline positif, dan tidak ada rasio tanpa baseline sah.
 
 ---
 
@@ -147,7 +147,7 @@ PostgreSQL dapat diakses dari host di `localhost:5433` (database `warehouse`), m
 | Schema | Isi | Dibuat oleh |
 |---|---|---|
 | `raw` | `pageviews`, `edits` (salinan apa adanya dari API) | `load_raw.py` |
-| `ref` | data referensi peristiwa & artikel | `dbt seed` |
+| `ref` | data referensi peristiwa, artikel & judul lama | `dbt seed` |
 | `staging` | view `stg_*` | `dbt run` |
 | `mart` | dim, fact, bridge | `dbt run` |
 
@@ -189,11 +189,11 @@ wiki-attention-pipeline/
 │   └── load_raw.py                   # Parquet -> raw.* (hapus+isi ulang dalam 1 transaksi)
 ├── dbt/
 │   ├── dbt_project.yml               # vars: periode ekstraksi/analisis, baseline 28, jendela 7
-│   ├── seeds/                        # data referensi peristiwa & artikel (kurasi manual)
+│   ├── seeds/                        # data referensi peristiwa, artikel & judul lama (kurasi manual)
 │   ├── models/staging/               # 5 view: stg_pageviews, stg_edits, stg_articles, stg_events, stg_event_articles
 │   ├── models/marts/                 # dim_date, dim_article, dim_event, bridge_event_article,
 │   │                                 # fct_pageviews_daily, fct_edits_daily, fct_event_impact
-│   └── tests/                        # 6 singular test
+│   └── tests/                        # 3 singular test + generic/unique_combination.sql
 ├── docker-init-scripts/postgres/     # membuat database airflow & warehouse
 ├── docker-compose.yml                # postgres + airflow (+ metabase via profile)
 ├── Dockerfile                        # Airflow 2.10.5 + library ingestion + dbt di venv terpisah
@@ -220,3 +220,5 @@ wiki-attention-pipeline/
 ## Catatan
 
 **Data edit tertinggal ±1 bulan** karena API edit bersumber dari snapshot bulanan. *Pengembangan:* DAG bulanan terpisah yang otomatis mem-backfill edit bulan lalu setelah snapshot terbit.
+
+**Artikel pindah judul.** Pageviews dicatat per judul, sedangkan riwayat edit ikut pindah ke judul baru. Lima artikel yang pernah diganti judulnya punya riwayat kunjungan terpotong. Judul lamanya dicatat di `dbt/seeds/ref_article_aliases.csv`; extract ikut menarik pageviews judul lama dengan `article_id` yang sama, **hanya sampai `valid_to`** (hari sebelum judul baru dipakai), lalu `fct_pageviews_daily` menjumlahkan views per artikel × tanggal. Redirect lain (alias, salah ketik) sengaja tidak dihitung agar definisi atensi sama untuk semua artikel. Hasilnya, +479 ribu kunjungan dipulihkan dan 3 pasangan tambahan memiliki baseline lengkap. *Menambah judul lama:* cukup tambah baris di seed, lalu jalankan backfill.
