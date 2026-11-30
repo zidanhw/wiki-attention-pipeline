@@ -10,6 +10,11 @@ Yang ditarik per artikel:
   2. Jumlah edit harian                         -> data/raw/edits/
   3. Perubahan byte harian (net & absolut)      -> (digabung ke file edits)
 
+Artikel yang pindah judul (dbt/seeds/ref_article_aliases.csv):
+  pageviews judul lama ikut ditarik dengan article_id yang sama, HANYA sampai
+  valid_to (hari sebelum judul baru dipakai). Edit tidak, karena riwayat edit
+  sudah ikut pindah ke judul baru. Penjumlahan dilakukan di fct_pageviews_daily.
+
 Cara pakai (di dalam container):
     python /opt/airflow/ingestion/extract_wiki.py                       # seluruh periode
     python /opt/airflow/ingestion/extract_wiki.py --start 2026-10-01 --end 2026-10-31
@@ -37,6 +42,7 @@ BASE = "https://wikimedia.org/api/rest_v1/metrics"
 DEFAULT_START = "2024-09-22"   # 28 hari sebelum EV001 (untuk baseline)
 DEFAULT_END = "2026-10-31"     # akhir periode analisis
 SEED_ARTICLES = Path(os.environ.get("SEED_ARTICLES", "/opt/airflow/dbt/seeds/ref_articles.csv"))
+SEED_ALIASES = Path(os.environ.get("SEED_ALIASES", "/opt/airflow/dbt/seeds/ref_article_aliases.csv"))
 RAW_DIR = Path(os.environ.get("RAW_DIR", "/opt/airflow/data/raw"))
 PAUSE = 0.2                    # jeda antar-request (sopan ke server Wikimedia)
 
@@ -98,6 +104,19 @@ def load_articles(limit=None):
     return rows[:limit] if limit else rows
 
 
+def load_aliases():
+    """Judul lama artikel yang pindah judul -> {article_id: [(alias_title, valid_to), ...]}.
+    File tidak ada -> {} (extract berjalan seperti biasa)."""
+    if not SEED_ALIASES.exists():
+        return {}
+    out = {}
+    with open(SEED_ALIASES, encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            out.setdefault(r["article_id"], []).append(
+                (r["alias_title"], date.fromisoformat(r["valid_to"])))
+    return out
+
+
 # ---------------------------------------------------------------- extract per sumber
 def fetch_pageviews(art, start, end):
     url = (f"{BASE}/pageviews/per-article/{PROJECT}/all-access/user/"
@@ -106,6 +125,19 @@ def fetch_pageviews(art, start, end):
     return [{"article_id": art["article_id"], "title": art["title"],
              "date": i["timestamp"][:8], "views": i["views"]}
             for i in d.get("items", [])]
+
+
+def fetch_alias_pageviews(art, aliases, start, end):
+    """Pageviews judul lama, hanya untuk rentang start .. min(end, valid_to).
+    Run harian (rentang terbaru) otomatis tidak memanggil judul lama."""
+    rows = []
+    for alias_title, valid_to in aliases.get(art["article_id"], []):
+        alias_end = min(end, valid_to)
+        if start <= alias_end:
+            alias = {"article_id": art["article_id"], "title": alias_title}
+            rows += fetch_pageviews(alias, start, alias_end)
+            time.sleep(PAUSE)
+    return rows
 
 
 def fetch_daily_results(path, art, start, end):
@@ -147,19 +179,23 @@ def main():
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
 
     articles = load_articles(a.limit)
-    print(f"Extract {len(articles)} artikel, {start} s.d. {end}")
+    aliases = load_aliases()
+    print(f"Extract {len(articles)} artikel, {start} s.d. {end} "
+          f"({len(aliases)} artikel punya judul lama)")
 
     pv_rows, ed_rows, kosong = [], [], []
     for n, art in enumerate(articles, 1):
         pv = fetch_pageviews(art, start, end)
         time.sleep(PAUSE)
+        pv_alias = fetch_alias_pageviews(art, aliases, start, end)
         ed = fetch_edits(art, start, end)
-        pv_rows += pv
+        pv_rows += pv + pv_alias
         ed_rows += ed
         if not pv:
             kosong.append(f"{art['article_id']} {art['title']}")
+        info_alias = f" (+{len(pv_alias)} judul lama)" if pv_alias else ""
         print(f"  [{n:>2}/{len(articles)}] {art['article_id']} {art['title'][:45]:<45} "
-              f"views: {len(pv):>3} hari | edit: {len(ed):>3} hari")
+              f"views: {len(pv):>3} hari{info_alias} | edit: {len(ed):>3} hari")
 
     extracted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     tag = f"{ymd(start)}_{ymd(end)}"
