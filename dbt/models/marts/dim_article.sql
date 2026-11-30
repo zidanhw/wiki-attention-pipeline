@@ -1,8 +1,8 @@
 -- Dimensi artikel: 1 baris = 1 artikel
 -- first_seen_date = hari pertama artikel punya pageviews atau edit
--- first_view_date = hari pertama artikel punya pageviews di judul ini
--- (dipakai untuk has_baseline). Bisa lebih lambat dari first_seen_date bila
--- artikel dipindah/diganti judul: riwayat edit ikut pindah, pageviews tidak.
+-- first_view_date = hari pertama artikel punya pageviews, termasuk judul lama
+-- dari seed ref_article_aliases (dipakai untuk has_baseline). Bila jauh lebih
+-- lambat dari first_seen_date: kemungkinan ada judul lama yang belum dicatat di seed.
 with first_view as (
     select article_id, min(date) as first_view_date
     from {{ ref('stg_pageviews') }}
