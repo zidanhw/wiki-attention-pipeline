@@ -222,3 +222,6 @@ wiki-attention-pipeline/
 **Data edit tertinggal ±1 bulan** karena API edit bersumber dari snapshot bulanan. *Pengembangan:* DAG bulanan terpisah yang otomatis mem-backfill edit bulan lalu setelah snapshot terbit.
 
 **Artikel pindah judul.** Pageviews dicatat per judul, sedangkan riwayat edit ikut pindah ke judul baru. Lima artikel yang pernah diganti judulnya punya riwayat kunjungan terpotong. Judul lamanya dicatat di `dbt/seeds/ref_article_aliases.csv`; extract ikut menarik pageviews judul lama dengan `article_id` yang sama, **hanya sampai `valid_to`** (hari sebelum judul baru dipakai), lalu `fct_pageviews_daily` menjumlahkan views per artikel × tanggal. Redirect lain (alias, salah ketik) sengaja tidak dihitung agar definisi atensi sama untuk semua artikel. Hasilnya, +479 ribu kunjungan dipulihkan dan 3 pasangan tambahan memiliki baseline lengkap. *Menambah judul lama:* cukup tambah baris di seed, lalu jalankan backfill.
+
+## Bukti pipeline & cadangan demo
+Bukti DAG berjalan, uji idempoten, dan dashboard Metabase: [docs/BUKTI_DEMO.md](docs/BUKTI_DEMO.md)
