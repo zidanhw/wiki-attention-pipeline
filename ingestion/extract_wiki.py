@@ -175,6 +175,7 @@ def main():
     p.add_argument("--start", default=DEFAULT_START, help="YYYY-MM-DD")
     p.add_argument("--end", default=DEFAULT_END, help="YYYY-MM-DD (inklusif)")
     p.add_argument("--limit", type=int, help="ambil N artikel pertama saja (uji coba)")
+    p.add_argument("--only", choices=["all","pageviews","edits"], default="all", help="data yang ditarik (default: all)")
     a = p.parse_args()
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
 
@@ -185,21 +186,33 @@ def main():
 
     pv_rows, ed_rows, kosong = [], [], []
     for n, art in enumerate(articles, 1):
-        pv = fetch_pageviews(art, start, end)
-        time.sleep(PAUSE)
-        pv_alias = fetch_alias_pageviews(art, aliases, start, end)
-        ed = fetch_edits(art, start, end)
-        pv_rows += pv + pv_alias
-        ed_rows += ed
-        if not pv:
-            kosong.append(f"{art['article_id']} {art['title']}")
+        pv, pv_alias, ed = [], [], []
+        if a.only in ("all", "pageviews"):
+            pv = fetch_pageviews(art, start, end)
+            time.sleep(PAUSE)
+            pv_alias = fetch_alias_pageviews(art, aliases, start, end)
+            pv_rows += pv + pv_alias
+            if not pv:
+                kosong.append(f"{art['article_id']} {art['title']}")
+
+        if a.only in ("all", "edits"):
+            ed = fetch_edits(art, start, end)
+            ed_rows += ed
+            time.sleep(PAUSE)
+
         info_alias = f" (+{len(pv_alias)} judul lama)" if pv_alias else ""
         print(f"  [{n:>2}/{len(articles)}] {art['article_id']} {art['title'][:45]:<45} "
-              f"views: {len(pv):>3} hari{info_alias} | edit: {len(ed):>3} hari")
+                f"views: {len(pv):>3} hari{info_alias} | edit: {len(ed):>3} hari")
 
     extracted_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
     tag = f"{ymd(start)}_{ymd(end)}"
-    for name, rows in [("pageviews", pv_rows), ("edits", ed_rows)]:
+    targets = []
+    if a.only in ("all", "pageviews"):
+        targets.append(("pageviews", pv_rows))
+    if a.only in ("all", "edits"):
+        targets.append(("edits", ed_rows))
+
+    for name, rows in targets:
         df = pd.DataFrame(rows)
         df["extracted_at"] = extracted_at
         out = RAW_DIR / name / f"{name}_{tag}.parquet"

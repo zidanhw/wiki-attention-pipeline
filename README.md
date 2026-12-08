@@ -2,7 +2,7 @@
 
 **Dinamika atensi publik terhadap peristiwa politik di Wikipedia bahasa Indonesia pada masa pemerintahan Prabowo.**
 
-Pipeline batch harian yang menarik data kunjungan (pageviews) dan penyuntingan (edits) 57 artikel Wikipedia dari Wikimedia API, memuatnya ke PostgreSQL, lalu mengubahnya dengan dbt menjadi model data yang mengukur lonjakan atensi di sekitar 35 peristiwa politik. Artikel dan peristiwa dikurasi secara manual, masih bisa dikembangkan lagi agar dimensi data lebih banyak.
+Pipeline batch harian (ditambah DAG bulanan untuk melengkapi data edits) yang menarik data kunjungan (pageviews) dan penyuntingan (edits) 57 artikel Wikipedia dari Wikimedia API, memuatnya ke PostgreSQL, lalu mengubahnya dengan dbt menjadi model data yang mengukur lonjakan atensi di sekitar 35 peristiwa politik. Artikel dan peristiwa dikurasi secara manual, masih bisa dikembangkan lagi agar dimensi data lebih banyak.
 
 Final project Bootcamp Data Engineering Dibimbing.
 
@@ -33,7 +33,7 @@ flowchart LR
     E -.-> G[Metabase<br/>Dashboard]
 ```
 
-Diorkestrasi oleh satu DAG Airflow, `wiki_attention_pipeline`:
+Diorkestrasi oleh DAG Airflow harian `wiki_attention_pipeline` (pageviews + edits), dibantu DAG bulanan `monthly_edits_pipeline` (edits saja, lihat di bawah):
 
 ```
 extract_wiki >> load_raw >> dbt_seed >> dbt_run >> dbt_test
@@ -49,7 +49,33 @@ extract_wiki >> load_raw >> dbt_seed >> dbt_run >> dbt_test
 
 ### Penjadwalan, retry & idempoten
 
-DAG berjalan setiap hari pukul 07:00 WIB (@daily, 00:00 UTC) dan selalu menarik tiga hari terakhir, sehingga data yang terlambat terbit di API ikut terambil pada run berikutnya. Penarikan ulang ini aman karena pipeline bersifat idempoten: extract menimpa file untuk rentang yang sama, dan load menghapus data lama di rentang itu sebelum mengisinya kembali, jadi menjalankan ulang rentang mana pun tidak membuat data dobel. Bila sebuah task gagal, misalnya karena API sedang bermasalah, Airflow mencobanya lagi hingga dua kali dengan jeda dua menit. Kalau tetap gagal, task sesudahnya tidak dijalankan, dan berkat transaksi tidak ada data yang masuk setengah jadi. Selain itu, hanya satu run yang boleh aktif dalam satu waktu (max_active_runs=1), sehingga dua run tidak pernah menulis ke rentang tanggal yang sama secara bersamaan.
+DAG berjalan setiap hari pukul 07:00 WIB (@daily, 00:00 UTC) dan selalu menarik tiga hari terakhir, sehingga data yang terlambat terbit di API ikut terambil pada run berikutnya. Penarikan ulang ini aman karena pipeline bersifat idempoten: extract menimpa file untuk rentang yang sama, dan load menghapus data lama di rentang itu sebelum mengisinya kembali, jadi menjalankan ulang rentang mana pun tidak membuat data dobel. Bila sebuah task gagal, misalnya karena API sedang bermasalah, Airflow mencobanya lagi hingga dua kali dengan jeda dua menit. Kalau tetap gagal, task sesudahnya tidak dijalankan, dan berkat transaksi tidak ada data yang masuk setengah jadi. Selain itu, setiap DAG hanya boleh punya satu run aktif (max_active_runs=1). DAG harian (07:00 WIB) dan bulanan (12:00 WIB, tanggal 5) dijadwalkan di jam berbeda dan menarik rentang yang tidak beririsan: harian = 3 hari terakhir, bulanan = bulan lalu.
+
+### DAG bulanan: `monthly_edits_pipeline`
+
+Pageviews API terbit setiap hari, sedangkan data edits Wikimedia terbit sebagai **snapshot bulanan**: data November baru tersedia di awal Desember. Akibatnya DAG harian (jendela 3 hari) hampir selalu mendapat edits kosong untuk hari-hari terbaru.
+
+**Cara kerja**
+- Jadwal: tanggal 5 setiap bulan, 12:00 WIB (`0 5 5 * *`, UTC).
+- Rentang: satu bulan penuh sebelumnya (contoh run 5 Des → 1–30 Nov).
+- Task: `extract_wiki --only edits` → `load_raw --only edits` →
+  `dbt_seed` → `dbt_run` → `dbt_test`. Pageviews tidak disentuh.
+- Idempoten: load menghapus lalu mengisi ulang rentang yang sama
+  dalam satu transaksi, jadi aman dijalankan ulang.
+
+**Trigger manual / backfill**
+
+Selalu isi params `start` dan `end` (YYYY-MM-DD). Tanpa params, rentang
+dihitung dari jadwal tanggal 5 terakhir, sehingga trigger sebelum
+tanggal 5 akan menarik dua bulan lalu.
+
+    airflow dags trigger monthly_edits_pipeline \
+      --conf '{"start":"2026-11-01","end":"2026-11-30"}'
+
+Argumen `--only {all,pageviews,edits}` (default `all`) ada di
+`extract_wiki.py` dan `load_raw.py`. Saat dijalankan manual, pakai nilai
+yang sama di kedua script, supaya load tidak menghapus tabel yang tidak
+ikut di-extract.
 
 ---
 
@@ -66,7 +92,7 @@ dim_article ── fct_pageviews_daily   (1 artikel × 1 tanggal)
              ── fct_event_impact     (1 peristiwa × 1 artikel)
 ```
 
-| Tabel | Grain (1 baris = …) | 
+| Tabel | Grain (1 baris = …) |
 |---|---|
 | `dim_date` | 1 tanggal |
 | `dim_article` | 1 artikel |
@@ -127,12 +153,13 @@ DAG dibuat dalam keadaan *paused*. Nyalakan DAG, lalu tarik seluruh periode pene
 
 ```bash
 docker compose exec airflow-scheduler airflow dags unpause wiki_attention_pipeline
+docker compose exec airflow-scheduler airflow dags unpause monthly_edits_pipeline
 
 docker compose exec airflow-scheduler airflow dags trigger wiki_attention_pipeline \
   -c '{"start":"2024-09-22","end":"2026-10-31"}'
 ```
 
-Alternatif lewat UI: **Trigger DAG w/ config**, lalu isi `start` dan `end`. Setelah backfill, run harian berjalan sendiri setiap 07:00 WIB.
+Alternatif lewat UI: **Trigger DAG w/ config**, lalu isi `start` dan `end`. Setelah backfill, run harian berjalan sendiri setiap 07:00 WIB, dan run bulanan setiap tanggal 5 pukul 12:00 WIB.
 
 > `2024-09-22` = 28 hari sebelum peristiwa pertama, dibutuhkan untuk baseline.
 
@@ -140,6 +167,7 @@ Alternatif lewat UI: **Trigger DAG w/ config**, lalu isi `start` dan `end`. Sete
 
 ```bash
 docker compose exec airflow-scheduler airflow dags list-runs -d wiki_attention_pipeline
+docker compose exec airflow-scheduler airflow dags list-runs -d monthly_edits_pipeline
 ```
 
 PostgreSQL dapat diakses dari host di `localhost:5433` (database `warehouse`), misalnya dengan DBeaver:
@@ -183,10 +211,12 @@ docker compose exec airflow-scheduler bash -c 'cd /opt/airflow/dbt && $DBT_BIN t
 
 ```
 wiki-attention-pipeline/
-├── dags/wiki_attention_pipeline.py   # DAG harian: jadwal, retry, params backfill
+├── dags/
+│   ├── wiki_attention_pipeline.py    # DAG harian: jadwal, retry, params backfill
+│   └── monthly_edits_pipeline.py     # DAG bulanan: edits bulan lalu (--only edits)
 ├── ingestion/
-│   ├── extract_wiki.py               # Wikimedia API -> Parquet (--start --end --limit)
-│   └── load_raw.py                   # Parquet -> raw.* (hapus+isi ulang dalam 1 transaksi)
+│   ├── extract_wiki.py               # Wikimedia API -> Parquet (--start --end --limit --only)
+│   └── load_raw.py                   # Parquet -> raw.* (hapus+isi ulang dalam 1 transaksi, --only)
 ├── dbt/
 │   ├── dbt_project.yml               # vars: periode ekstraksi/analisis, baseline 28, jendela 7
 │   ├── seeds/                        # data referensi peristiwa, artikel & judul lama (kurasi manual)
@@ -207,19 +237,19 @@ wiki-attention-pipeline/
 
 | Komponen | Pilihan |
 |---|---|
-| Sumber | Wikimedia Analytics API | 
+| Sumber | Wikimedia Analytics API |
 | Orkestrasi | Apache Airflow 2.10.5 (LocalExecutor) |
-| Penyimpanan antara | Parquet |
-| Gudang data | PostgreSQL 15 |
+| Penyimpanan sementara | Parquet |
+| Data Warehouse | PostgreSQL 15 |
 | Transformasi | dbt-core 1.9 + dbt-postgres |
-| Deployment | Docker Compose | 
+| Deployment | Docker Compose |
 | Dashboard | Metabase |
 
 ---
 
 ## Catatan
 
-**Data edit tertinggal ±1 bulan** karena API edit bersumber dari snapshot bulanan. *Pengembangan:* DAG bulanan terpisah yang otomatis mem-backfill edit bulan lalu setelah snapshot terbit.
+**Data edit terbit bulanan.** API edit bersumber dari snapshot bulanan, sehingga DAG harian hampir selalu mendapat edits kosong untuk hari terbaru. Ini ditangani DAG bulanan `monthly_edits_pipeline`, yang menarik ulang edits bulan lalu setiap tanggal 5. Data edits bulan berjalan baru lengkap setelah run itu.
 
 **Artikel pindah judul.** Pageviews dicatat per judul, sedangkan riwayat edit ikut pindah ke judul baru. Lima artikel yang pernah diganti judulnya punya riwayat kunjungan terpotong. Judul lamanya dicatat di `dbt/seeds/ref_article_aliases.csv`; extract ikut menarik pageviews judul lama dengan `article_id` yang sama, **hanya sampai `valid_to`** (hari sebelum judul baru dipakai), lalu `fct_pageviews_daily` menjumlahkan views per artikel × tanggal. Redirect lain (alias, salah ketik) sengaja tidak dihitung agar definisi atensi sama untuk semua artikel. Hasilnya, +479 ribu kunjungan dipulihkan dan 3 pasangan tambahan memiliki baseline lengkap. *Menambah judul lama:* cukup tambah baris di seed, lalu jalankan backfill.
 

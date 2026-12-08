@@ -80,14 +80,17 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--start", default="2024-09-22")
     p.add_argument("--end", default="2026-10-31")
+    p.add_argument("--only", choices=["all","pageviews","edits"], default="all", help="data yang dimuat (default: all)")
     a = p.parse_args()
     start, end = date.fromisoformat(a.start), date.fromisoformat(a.end)
 
     with connect() as conn:            # 'with' = satu transaksi: sukses semua atau batal semua
         with conn.cursor() as cur:
             cur.execute("CREATE SCHEMA IF NOT EXISTS raw")
-            for name in TABLES:
-                load_table(cur, name, start, end)
+            if a.only in ("all", "pageviews"):
+                load_table(cur, "pageviews", start, end)
+            if a.only in ("all", "edits"):
+                load_table(cur, "edits", start, end)
     conn.close()
     print("Selesai.")
 
